@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelime Çarkı — Grup</title>
+<style>
+  :root { --bg: #14213d; --panel: #22386a; --ink: #fff; --muted: #b9c6e4; --accent: #ffc53d; --c: #3a5490; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body { background: var(--bg); color: var(--ink); font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+  button { font: inherit; cursor: pointer; border: 0; border-radius: 14px; }
+  .hidden { display: none !important; }
+  main { max-width: 900px; margin: 0 auto; padding: 20px 16px 40px; }
+
+  #pick h1 { font-size: 32px; text-align: center; }
+  #pick h1 span { color: var(--accent); }
+  #pickList { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  #pickList button { padding: 26px 14px; font-size: 26px; font-weight: 800; color: #fff; background: var(--c); box-shadow: 0 5px 0 rgba(0,0,0,.35); }
+  .muted { color: var(--muted); text-align: center; font-size: 18px; }
+
+  #play header { display: flex; justify-content: space-between; align-items: center; background: var(--c); border-radius: 16px; padding: 14px 18px; gap: 10px; }
+  #play header .nm { font-size: 28px; font-weight: 900; }
+  #play header .sc { font-size: 30px; font-weight: 900; }
+  #change { background: rgba(0,0,0,.25); color: #fff; padding: 6px 12px; font-size: 14px; }
+  #status { text-align: center; font-size: 30px; font-weight: 800; margin: 26px 0 8px; min-height: 40px; }
+  #msg { text-align: center; color: var(--muted); font-size: 18px; min-height: 26px; }
+  #turnBox { border-radius: 20px; padding: 20px; margin-top: 16px; text-align: center; }
+  #turnBox.mine { background: var(--panel); box-shadow: 0 0 0 4px var(--accent); animation: glow 1.4s infinite alternate; }
+  @keyframes glow { to { box-shadow: 0 0 0 4px var(--accent), 0 0 30px var(--accent); } }
+  #spinBtn { background: var(--accent); color: #14213d; font-size: 36px; font-weight: 900; padding: 26px 50px; box-shadow: 0 6px 0 #b88700; }
+  #spinBtn:active { transform: translateY(3px); box-shadow: 0 3px 0 #b88700; }
+  #spinning { font-size: 70px; display: inline-block; animation: rot 1s linear infinite; }
+  @keyframes rot { to { transform: rotate(360deg); } }
+  #keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px; margin-top: 10px; }
+  #keys button { height: 66px; font-size: 30px; font-weight: 900; background: #e9eefb; color: #14213d; box-shadow: 0 4px 0 #8b98b8; }
+  #keys button:hover:not(:disabled) { background: var(--accent); }
+  #keys button:disabled { background: #34466f; color: #6d80ab; box-shadow: none; text-decoration: line-through; cursor: default; }
+  #keys.locked button:not(.used) { opacity: .5; text-decoration: none; }
+  #err { color: #ff8a8a; text-align: center; font-weight: 700; min-height: 24px; margin-top: 10px; }
+  #conn { position: fixed; bottom: 8px; right: 10px; font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <section id="pick" class="hidden">
+    <h1>KELİME <span>ÇARKI</span></h1>
+    <p class="muted" id="pickInfo">Grubunuzu seçin</p>
+    <div id="pickList"></div>
+  </section>
+
+  <section id="play" class="hidden">
+    <header>
+      <div><div class="nm" id="myName"></div><button id="change">Grup değiştir</button></div>
+      <div class="sc" id="myScore"></div>
+    </header>
+    <div id="status"></div>
+    <div id="msg"></div>
+    <div id="turnBox">
+      <button id="spinBtn" class="hidden">ÇARKI ÇEVİR ⟳</button>
+      <div id="spinning" class="hidden">🎡</div>
+      <div id="keys"></div>
+    </div>
+    <div id="err"></div>
+  </section>
+</main>
+<div id="conn">bağlanıyor…</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let S = null, es = null, busy = false;
+let myId = (() => { try { const v = localStorage.getItem('kc-group'); return v === null ? null : +v; } catch { return null; } })();
+
+function connect() {
+  if (es) es.close();
+  es = new EventSource('/events?role=group' + (myId !== null ? '&group=' + myId : ''));
+  es.onopen = () => ($('conn').textContent = '● bağlı');
+  es.onerror = () => ($('conn').textContent = '○ bağlantı koptu, yeniden deneniyor…');
+  es.onmessage = (e) => { S = JSON.parse(e.data); render(); };
+}
+function choose(id) {
+  myId = id;
+  try { id === null ? localStorage.removeItem('kc-group') : localStorage.setItem('kc-group', id); } catch {}
+  connect();
+}
+
+async function api(name, body) {
+  if (busy) return;
+  busy = true; $('err').textContent = '';
+  try {
+    const r = await fetch('/api/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!j.ok) $('err').textContent = j.error || 'Hata';
+  } catch { $('err').textContent = 'Sunucuya ulaşılamadı'; }
+  busy = false;
+}
+
+function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+function render() {
+  const me = myId !== null ? S.groups[myId] : null;
+  const picking = !me;
+  $('pick').classList.toggle('hidden', !picking);
+  $('play').classList.toggle('hidden', picking);
+
+  if (picking) {
+    if (myId !== null && S.groups.length) choose(null); // grup artık yok
+    $('pickInfo').textContent = S.groups.length ? 'Grubunuzu seçin' : 'Öğretmen oyunu henüz başlatmadı. Lütfen bekleyin…';
+    $('pickList').innerHTML = S.groups.map((g) => `<button style="--c:${g.color}" data-id="${g.id}">${esc(g.name)}</button>`).join('');
+    return;
+  }
+
+  document.documentElement.style.setProperty('--c', me.color);
+  $('myName').textContent = me.name;
+  $('myScore').textContent = me.score + ' puan';
+  $('msg').textContent = S.message;
+
+  const cur = S.groups[S.current];
+  const mine = S.current === myId && ['waiting', 'spinning', 'choosing'].includes(S.phase);
+  $('turnBox').classList.toggle('mine', mine);
+  $('spinBtn').classList.toggle('hidden', !(mine && S.phase === 'waiting'));
+  $('spinning').classList.toggle('hidden', S.phase !== 'spinning');
+
+  let status;
+  if (S.phase === 'setup') status = 'Oyun henüz başlamadı';
+  else if (S.phase === 'gameOver') status = 'Oyun bitti! Sonuçlar ana ekranda 🏆';
+  else if (S.phase === 'wordDone') status = 'Kelime bulundu! Sonraki kelime bekleniyor…';
+  else if (!mine) status = `Sıra: ${cur.name}`;
+  else if (S.phase === 'waiting') status = 'Sıra sizde! Çarkı çevirin';
+  else if (S.phase === 'spinning') status = 'Çark dönüyor…';
+  else status = `${S.spinValue} puan! Bir harf seçin`;
+  $('status').textContent = status;
+
+  const canPick = mine && S.phase === 'choosing';
+  const showKeys = ['waiting', 'spinning', 'choosing'].includes(S.phase);
+  $('keys').classList.toggle('locked', !canPick);
+  $('keys').innerHTML = showKeys ? S.alphabet.map((L) => {
+    const used = S.used.includes(L);
+    return `<button data-l="${L}" class="${used ? 'used' : ''}" ${used || !canPick ? 'disabled' : ''}>${L}</button>`;
+  }).join('') : '';
+}
+
+$('pickList').onclick = (e) => { const b = e.target.closest('button[data-id]'); if (b) choose(+b.dataset.id); };
+$('change').onclick = () => choose(null);
+$('spinBtn').onclick = () => api('spin', { groupId: myId });
+$('keys').onclick = (e) => {
+  const b = e.target.closest('button[data-l]');
+  if (!b || b.disabled) return;
+  if (!confirm(`"${b.dataset.l}" harfini seçmek istiyor musunuz?`)) return;
+  api('letter', { groupId: myId, letter: b.dataset.l });
+};
+connect();
+</script>
+</body>
+</html>

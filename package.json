@@ -1,0 +1,10 @@
+{
+  "name": "kelime-carki",
+  "version": "1.0.0",
+  "description": "Sınıf için çok bilgisayarlı kelime bulma oyunu (çark + harf seçme)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT"
+}
