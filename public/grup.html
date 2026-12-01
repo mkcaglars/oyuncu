@@ -13,6 +13,14 @@
   .hidden { display: none !important; }
   main { max-width: 900px; margin: 0 auto; padding: 20px 16px 40px; }
 
+  #codeForm { display: flex; gap: 10px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+  #codeIn { width: 240px; font: 900 56px/1 inherit; font-family: inherit; text-align: center; letter-spacing: 10px; border-radius: 16px; border: 0; padding: 14px; }
+  #codeBtn { background: var(--accent); color: #14213d; font-size: 30px; font-weight: 900; padding: 0 30px; box-shadow: 0 5px 0 #b88700; }
+  #codeErr { color: #ff8a8a; text-align: center; font-weight: 700; min-height: 26px; margin-top: 14px; font-size: 18px; }
+  .teacher { margin-top: 50px; font-size: 15px; }
+  .teacher a { color: var(--accent); }
+  .logo { font-size: 32px; text-align: center; }
+  .logo span { color: var(--accent); }
   #pick h1 { font-size: 32px; text-align: center; }
   #pick h1 span { color: var(--accent); }
   #pickList { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
@@ -43,8 +51,20 @@
 </head>
 <body>
 <main>
+  <section id="enter" class="hidden">
+    <h1 class="logo">KELİME <span>ÇARKI</span></h1>
+    <p class="muted">Ana ekranda yazan oda kodunu girin</p>
+    <form id="codeForm">
+      <input id="codeIn" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="0000" pattern="[0-9]{4}" required>
+      <button id="codeBtn">Katıl</button>
+    </form>
+    <div id="codeErr"></div>
+    <p class="muted teacher">Öğretmen misiniz? <a href="/ekran">Ana ekranı açın →</a></p>
+  </section>
+
   <section id="pick" class="hidden">
     <h1>KELİME <span>ÇARKI</span></h1>
+    <p class="muted">Oda <b id="pickCode"></b> · <a href="#" id="leave" style="color:var(--muted)">başka oda</a></p>
     <p class="muted" id="pickInfo">Grubunuzu seçin</p>
     <div id="pickList"></div>
   </section>
@@ -69,18 +89,42 @@
 <script>
 const $ = (id) => document.getElementById(id);
 let S = null, es = null, busy = false;
-let myId = (() => { try { const v = localStorage.getItem('kc-group'); return v === null ? null : +v; } catch { return null; } })();
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} },
+};
+// Oda kodu: adres çubuğundaki ?oda=1234 veya daha önce girilen kod
+let oda = new URLSearchParams(location.search).get('oda') || store.get('kc-oda');
+let myId = (() => { const v = store.get('kc-group'); return v === null || store.get('kc-oda') !== oda ? null : +v; })();
+
+function show(id) { ['enter', 'pick', 'play'].forEach((s) => $(s).classList.toggle('hidden', s !== id)); }
 
 function connect() {
   if (es) es.close();
-  es = new EventSource('/events?role=group' + (myId !== null ? '&group=' + myId : ''));
-  es.onopen = () => ($('conn').textContent = '● bağlı');
+  if (!oda) { show('enter'); return; }
+  es = new EventSource(`/events?oda=${encodeURIComponent(oda)}` + (myId !== null ? '&group=' + myId : ''));
+  es.onopen = () => ($('conn').textContent = '● bağlı · oda ' + oda);
   es.onerror = () => ($('conn').textContent = '○ bağlantı koptu, yeniden deneniyor…');
-  es.onmessage = (e) => { S = JSON.parse(e.data); render(); };
+  es.onmessage = (e) => {
+    const d = JSON.parse(e.data);
+    if (d.noRoom) { es.close(); leaveRoom('Bu kodla açık bir oda yok. Kodu kontrol edin.'); return; }
+    S = d; render();
+  };
+}
+function leaveRoom(err) {
+  if (es) es.close();
+  oda = null; myId = null; S = null;
+  store.set('kc-oda', null); store.set('kc-group', null);
+  history.replaceState(null, '', '/');
+  $('codeErr').textContent = err || '';
+  $('codeIn').value = '';
+  show('enter');
+  $('codeIn').focus();
 }
 function choose(id) {
   myId = id;
-  try { id === null ? localStorage.removeItem('kc-group') : localStorage.setItem('kc-group', id); } catch {}
+  store.set('kc-oda', oda);
+  store.set('kc-group', id === null ? null : String(id));
   connect();
 }
 
@@ -88,7 +132,7 @@ async function api(name, body) {
   if (busy) return;
   busy = true; $('err').textContent = '';
   try {
-    const r = await fetch('/api/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const r = await fetch('/api/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, oda }) });
     const j = await r.json().catch(() => ({}));
     if (!j.ok) $('err').textContent = j.error || 'Hata';
   } catch { $('err').textContent = 'Sunucuya ulaşılamadı'; }
@@ -100,8 +144,8 @@ function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 function render() {
   const me = myId !== null ? S.groups[myId] : null;
   const picking = !me;
-  $('pick').classList.toggle('hidden', !picking);
-  $('play').classList.toggle('hidden', picking);
+  show(picking ? 'pick' : 'play');
+  $('pickCode').textContent = S.code;
 
   if (picking) {
     if (myId !== null && S.groups.length) choose(null); // grup artık yok
@@ -149,6 +193,18 @@ $('keys').onclick = (e) => {
   if (!confirm(`"${b.dataset.l}" harfini seçmek istiyor musunuz?`)) return;
   api('letter', { groupId: myId, letter: b.dataset.l });
 };
+$('codeForm').onsubmit = (e) => {
+  e.preventDefault();
+  oda = $('codeIn').value.trim();
+  myId = null;
+  $('codeErr').textContent = '';
+  store.set('kc-oda', oda);
+  store.set('kc-group', null);
+  connect();
+};
+$('codeIn').oninput = () => ($('codeIn').value = $('codeIn').value.replace(/\D/g, ''));
+$('leave').onclick = (e) => { e.preventDefault(); leaveRoom(); };
+if (oda) store.set('kc-oda', oda);
 connect();
 </script>
 </body>

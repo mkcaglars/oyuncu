@@ -5,7 +5,28 @@ Sınıfta gruplar halinde oynanan kelime bulma oyunu.
 - **Ana bilgisayar** (öğretmen / projeksiyon): oyunu gösterir ve yönetir. Kelime sadece burada görünür.
 - **Grup bilgisayarları**: sadece çarkı çevirmek ve harf seçmek için kullanılır.
 
-## Kurulum
+## 1. Seçenek: İnternette (Render) — kurulum gerektirmez
+
+1. Bu depoyu GitHub'da tutun (zaten orada).
+2. [render.com](https://render.com)'da hesap açın → **New + → Blueprint** → bu depoyu seçin.
+   Depodaki `render.yaml` her şeyi ayarlar. (Ya da **New + → Web Service**:
+   Build Command boş / `true`, Start Command `node server.js`.)
+3. Size `https://kelime-carki-xxxx.onrender.com` gibi bir adres verilir.
+
+Derste:
+
+- Öğretmen projeksiyondaki bilgisayarda **`https://...onrender.com/ekran`** adresini açar.
+  Ekranda 4 haneli bir **oda kodu** çıkar.
+- Gruplar kendi bilgisayarlarında **`https://...onrender.com`** adresini açıp oda kodunu girer
+  (veya ekranda yazan `?oda=1234` ile biten adresi doğrudan açar) ve gruplarını seçer.
+- Her öğretmen kendi odasını açtığı için aynı anda birden çok sınıf oynayabilir.
+
+**Ücretsiz plan hakkında:** Render'ın ücretsiz sunucusu 15 dakika kullanılmazsa uyur.
+İlk açılış 30–60 saniye sürebilir — dersten birkaç dakika önce `/ekran` sayfasını açın.
+Sunucu yeniden başlarsa (uyku, güncelleme) açık oyun silinir ve yeni oda kodu verilir.
+Ders sırasında bunun yaşanmasını istemezseniz ücretli "Starter" planı kullanın.
+
+## 2. Seçenek: Okul ağında (kendi bilgisayarınızda)
 
 Ana bilgisayarda [Node.js](https://nodejs.org) (18 veya üstü) kurulu olmalı. Başka bir şey gerekmez.
 
@@ -13,8 +34,8 @@ Ana bilgisayarda [Node.js](https://nodejs.org) (18 veya üstü) kurulu olmalı. 
 node server.js
 ```
 
-1. Ana bilgisayarda tarayıcıda **http://localhost:3000** adresini açın (projeksiyona yansıtın).
-2. Ekranda yazan adresi (ör. `http://192.168.1.20:3000`) grup bilgisayarlarında açın.
+1. Ana bilgisayarda **http://localhost:3000/ekran** adresini açın (projeksiyona yansıtın).
+2. Ekranda yazan adresi (ör. `http://192.168.1.20:3000/?oda=1234`) grup bilgisayarlarında açın.
    Tüm bilgisayarlar aynı ağda (aynı Wi‑Fi / okul ağı) olmalı.
 3. Her grup bilgisayarında grubunu seçer.
 4. Öğretmen grupları ve kelimeleri girip **Oyunu Başlat**'a basar.
@@ -49,5 +70,7 @@ FOTOSENTEZ | Bitkiler bunu yapar
 
 ## Notlar
 
-- Ana ekran sadece sunucunun çalıştığı bilgisayardan açılabilir; öğrenciler oyunu yönetemez veya kelimeyi göremez.
+- Oyunu sadece odayı açan ana ekran yönetebilir (tarayıcıda gizli bir anahtar saklanır).
+  Öğrenciler oda koduyla sadece kendi sıralarında çevirip harf seçebilir; kelimeyi göremezler.
+- Ana ekran sayfası yenilense de aynı oda devam eder.
 - Farklı port için: `PORT=8080 node server.js`

@@ -38,6 +38,10 @@
   label.chk { display: flex; gap: 8px; align-items: center; margin: 8px 0; color: var(--muted); }
   .join { margin-top: 20px; font-size: 18px; }
   .join code { background: #0d1730; color: var(--accent); padding: 4px 10px; border-radius: 8px; font-size: 22px; font-weight: 700; }
+  .codeRow { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; }
+  .bigCode { font-size: 72px; font-weight: 900; letter-spacing: 8px; color: var(--accent); line-height: 1; }
+  .codeSmall { font-size: 26px; letter-spacing: 3px; }
+  #connErr { position: fixed; top: 0; left: 0; right: 0; background: #e63946; color: #fff; text-align: center; padding: 6px; font-weight: 700; z-index: 30; }
   #setupErr { color: #ff8a8a; font-weight: 700; margin-left: 12px; }
 
   /* ---------- oyun */
@@ -142,9 +146,9 @@ ATATÜRK ORMAN ÇİFTLİĞİ | Ankara'da bir yer</textarea>
   </div>
   <p style="margin-top:20px"><button class="btn" id="startBtn">Oyunu Başlat ▶</button><span id="setupErr"></span></p>
   <div class="join card">
-    Grup bilgisayarları tarayıcıda şu adresi açsın:<br><br>
-    <span id="joinList"></span>
-    <p class="help" style="margin-top:12px">Bilgisayarlar aynı ağa (aynı Wi‑Fi / okul ağı) bağlı olmalı. Grup ekranları kelimeyi görmez, sadece çark çevirir ve harf seçer.</p>
+    <div class="codeRow"><div>ODA KODU<div class="bigCode" id="codeBig">····</div></div>
+    <div>Grup bilgisayarları tarayıcıda şu adresi açsın:<br><br><span id="joinList"></span>
+    <p class="help" style="margin-top:12px">Ya da ana sayfayı açıp oda kodunu girsinler. Grup ekranları kelimeyi görmez, sadece çark çevirir ve harf seçer.</p></div></div>
   </div>
 </section>
 
@@ -155,7 +159,7 @@ ATATÜRK ORMAN ÇİFTLİĞİ | Ankara'da bir yer</textarea>
     <div id="hint"></div>
     <div id="progress"></div>
     <div class="sp"></div>
-    <div class="joinSmall">Katılım: <b id="joinSmall"></b></div>
+    <div class="joinSmall">Katılım: <b id="joinSmall"></b> &nbsp; Oda kodu: <b class="codeSmall" id="codeSmall"></b></div>
   </div>
 
   <div id="wheelBox">
@@ -192,21 +196,47 @@ ATATÜRK ORMAN ÇİFTLİĞİ | Ankara'da bir yer</textarea>
   </div>
 </div>
 <div id="flash"></div>
+<div id="connErr" class="hidden">Sunucu bağlantısı koptu, yeniden bağlanılıyor…</div>
 
 <script>
 const $ = (id) => document.getElementById(id);
-let S = null, prev = null;
+let S = null, prev = null, room = null, es = null;
 let shownSpinId = null, shownEventId = null, soundOn = true;
 
 // ---------------------------------------------------------------- sunucu
 async function api(name, body = {}) {
-  const r = await fetch('/api/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const r = await fetch('/api/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...body, oda: room && room.code, token: room && room.token }) });
   const j = await r.json().catch(() => ({}));
-  if (!j.ok) throw new Error(j.error || 'Hata');
+  if (j.noRoom && name !== 'check') { openRoom(); throw new Error('Oda kapanmış (sunucu yeniden başlamış olabilir). Yeni oda açıldı; grupların yeni kodu girmesi gerekir.'); }
+  if (!j.ok) throw new Error(j.error || 'Bağlantı hatası');
   return j;
 }
-const es = new EventSource('/events?role=host');
-es.onmessage = (e) => { prev = S; S = JSON.parse(e.data); render(); };
+// Oda: daha önce açılmış oda varsa (sayfa yenilendiyse) ona dön, yoksa yeni oda aç
+async function openRoom() {
+  try { room = JSON.parse(localStorage.getItem('kc-room') || 'null'); } catch { room = null; }
+  if (room) {
+    const r = await fetch('/api/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ oda: room.code, token: room.token }) })
+      .then((r) => r.json()).catch(() => ({}));
+    if (!r.ok || !r.isHost) room = null;
+  }
+  if (!room) {
+    const r = await fetch('/api/create', { method: 'POST' }).then((r) => r.json());
+    room = { code: r.code, token: r.token };
+    try { localStorage.setItem('kc-room', JSON.stringify(room)); } catch {}
+  }
+  S = prev = null; shownSpinId = null; shownEventId = null;
+  if (es) es.close();
+  es = new EventSource(`/events?role=host&oda=${room.code}&token=${encodeURIComponent(room.token)}`);
+  es.onopen = () => $('connErr').classList.add('hidden');
+  es.onerror = () => $('connErr').classList.remove('hidden');
+  es.onmessage = (e) => {
+    const d = JSON.parse(e.data);
+    if (d.noRoom) { es.close(); try { localStorage.removeItem('kc-room'); } catch {} openRoom(); return; }
+    prev = S; S = d; render();
+  };
+}
+openRoom().catch(() => setTimeout(() => location.reload(), 3000));
 
 // ---------------------------------------------------------------- ses
 let actx;
@@ -295,7 +325,9 @@ function render() {
 
   const urls = S.joinUrls.length ? S.joinUrls : ['(ağ bağlantısı bulunamadı)'];
   $('joinList').innerHTML = urls.map((u) => `<code>${u}</code>`).join(' ');
-  $('joinSmall').textContent = urls[0];
+  $('joinSmall').textContent = urls[0].replace(/\/\?oda=.*$/, '');
+  $('codeBig').textContent = S.code;
+  $('codeSmall').textContent = S.code;
 
   if (inSetup) { shownSpinId = S.spinId; return; }
   if (!wheelBuilt) buildWheel();
