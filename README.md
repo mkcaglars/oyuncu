@@ -62,6 +62,15 @@ FOTOSENTEZ | Bitkiler bunu yapar
 ÜÇGENİN İÇ AÇILARI | Matematik
 ```
 
+### Hazır kelime setleri
+
+Kurulum ekranındaki **Hazır set** menüsünden tek tıkla seçilir:
+
+- Genel (örnek) — 8 kelime
+- Bilişim ve Donanım — 50 kelime
+
+Yeni set eklemek için `public/kelime-setleri.js` dosyasına aynı biçimde bir blok ekleyin.
+
 ## Öğretmen kontrolleri
 
 - **Grup adına çevir / harfe tıklama**: bir grubun bilgisayarı çalışmazsa öğretmen onun yerine oynayabilir.

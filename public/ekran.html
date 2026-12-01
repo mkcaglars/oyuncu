@@ -42,6 +42,8 @@
   .bigCode { font-size: 72px; font-weight: 900; letter-spacing: 8px; color: var(--accent); line-height: 1; }
   .codeSmall { font-size: 26px; letter-spacing: 3px; }
   #connErr { position: fixed; top: 0; left: 0; right: 0; background: #e63946; color: #fff; text-align: center; padding: 6px; font-weight: 700; z-index: 30; }
+  .setRow { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; color: var(--muted); }
+  .setRow select { font: inherit; font-size: 16px; padding: 6px 10px; border-radius: 8px; border: 0; flex: 1; max-width: 360px; }
   #setupErr { color: #ff8a8a; font-weight: 700; margin-left: 12px; }
 
   /* ---------- oyun */
@@ -132,15 +134,9 @@ Sarı Takım</textarea>
     </div>
     <div class="card">
       <h2>Kelimeler</h2>
+      <div class="setRow"><label for="setSel">Hazır set:</label> <select id="setSel"><option value="">— seçin —</option></select></div>
       <p class="help">Her satıra bir kelime veya söz öbeği. İsterseniz <b>|</b> işaretinden sonra ipucu yazın.<br>Örnek: <code>FOTOSENTEZ | Bitkiler besin üretir</code></p>
-      <textarea id="wordsIn" rows="10">FOTOSENTEZ | Bitkiler bunu yapar
-EKVATOR | Dünya'yı ikiye böler
-MİKROSKOP | Küçük şeyleri büyütür
-YANARDAĞ | Doğa olayı
-KÜTÜPHANE | Okulda bir yer
-ÜÇGENİN İÇ AÇILARI | Matematik
-SÜRDÜRÜLEBİLİRLİK | Çevre
-ATATÜRK ORMAN ÇİFTLİĞİ | Ankara'da bir yer</textarea>
+      <textarea id="wordsIn" rows="10"></textarea>
       <label class="chk"><input type="checkbox" id="shuffleWords"> Kelimeleri karıştır</label>
     </div>
   </div>
@@ -198,6 +194,7 @@ ATATÜRK ORMAN ÇİFTLİĞİ | Ankara'da bir yer</textarea>
 <div id="flash"></div>
 <div id="connErr" class="hidden">Sunucu bağlantısı koptu, yeniden bağlanılıyor…</div>
 
+<script src="/kelime-setleri.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 let S = null, prev = null, room = null, es = null;
@@ -429,6 +426,17 @@ $('soundBtn').onclick = () => { soundOn = !soundOn; $('soundBtn').textContent = 
 $('keys').onclick = (e) => { const b = e.target.closest('button[data-l]'); if (b && !b.disabled) act('letter', { letter: b.dataset.l }); };
 $('side').onclick = (e) => { const b = e.target.closest('button[data-adj]'); if (b) act('score', { groupId: +b.dataset.adj, delta: +b.dataset.d }); };
 window.addEventListener('resize', () => S && S.phase !== 'setup' && renderBoard(new Set()));
+// Hazır kelime setleri
+const SETLER = window.KELIME_SETLERI || [];
+const countWords = (t) => t.split('\n').filter((l) => l.trim()).length;
+$('setSel').innerHTML += SETLER.map((k, i) => `<option value="${i}">${escapeHtml(k.ad)} — ${countWords(k.kelimeler)} kelime</option>`).join('');
+$('setSel').onchange = () => {
+  const k = SETLER[$('setSel').value];
+  if (!k) return;
+  if ($('wordsIn').value.trim() && $('wordsIn').value.trim() !== k.kelimeler.trim() && !confirm('Kutudaki kelimeler bu setle değiştirilsin mi?')) { $('setSel').value = ''; return; }
+  $('wordsIn').value = k.kelimeler;
+};
+if (SETLER[0]) $('wordsIn').value = SETLER[0].kelimeler;
 // Kurulum formunu son kullanılanla doldur
 try {
   const saved = JSON.parse(localStorage.getItem('kc-setup') || 'null');

@@ -395,6 +395,7 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === 'GET' && (p === '/' || p === '/index.html' || p === '/grup')) return serveFile(res, 'grup.html');
   if (req.method === 'GET' && p === '/ekran') return serveFile(res, 'ekran.html');
+  if (req.method === 'GET' && p === '/kelime-setleri.js') return serveFile(res, 'kelime-setleri.js');
   if (req.method === 'GET' && p === '/saglik') return json(res, 200, { ok: true, rooms: rooms.size });
 
   if (req.method === 'GET' && p === '/events') {
