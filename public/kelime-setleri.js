@@ -55,7 +55,7 @@ PAROLA | Hesabı korur
 YEDEKLEME | Verinin kopyasını alma
 SİBER ZORBALIK | İnternette kaba davranış
 DİJİTAL AYAK İZİ | İnternette bıraktığımız iz
-YAPAY ZEKÂ | Öğrenebilen makineler
+YAPAY ZEKA | Öğrenebilen makineler
 ROBOTİK | Robot bilimi
 SENSÖR | Ortamı algılayan algılayıcı
 DOKUNMATİK EKRAN | Parmakla kontrol edilir
@@ -65,5 +65,58 @@ BLUETOOTH | Kısa mesafe kablosuz bağlantı
 ARAYÜZ | Kullanıcının gördüğü ekran düzeni
 SIKIŞTIRMA | Dosya boyutunu küçültme
 KLASÖR | Dosyaları düzenlemek için kullanılır`,
+  },
+  {
+    ad: 'Bilişim ve Donanım (Zor)',
+    kelimeler: `ÖNBELLEK | İşlemcinin hemen yanındaki çok hızlı ara durak
+ÇEKİRDEK | Bir işlemcide birden fazla olabilir, her biri ayrı iş görür
+SAAT HIZI | Gigahertz ile ölçülür
+TERMAL MACUN | İki metal yüzey arasındaki görünmez boşlukları doldurur
+YONGA SETİ | Anakarttaki trafik polisi
+BIOS | Bilgisayar açılırken ilk uyanan program
+KATI HAL SÜRÜCÜ | Hiç hareketli parçası olmayan depolama birimi
+GRAFİK İŞLEMCİ | Binlerce küçük çekirdekle aynı anda çalışır, oyunlar onu sever
+ÇÖZÜNÜRLÜK | Yatay çarpı dikey
+PİKSEL | Bir resmin atomu
+TAZELEME HIZI | Oyuncuların hertz cinsinden önemsediği ekran değeri
+GECİKME | Ping komutu bunu ölçer
+BANT GENİŞLİĞİ | Su borusunun kalınlığına benzetilir
+PROTOKOL | Cihazların ortak konuşma kuralları
+IP ADRESİ | Ağdaki ev adresi
+ALAN ADI | Rakamları ezberlememek için verilen isim
+ÇEREZ | Siteler tarayıcıya bırakır ama yenmez
+OLTALAMA | Sahte e-postayla yapılan bilgi avı
+FİDYE YAZILIMI | Dosyaları kilitler, açmak için para ister
+TRUVA ATI | Adını antik bir savaş hilesinden alır
+SOLUCAN | Kimse çalıştırmadan ağda kendi kendine çoğalır
+İKİ ADIMLI DOĞRULAMA | Paroladan sonra telefona gelen ikinci engel
+İKİLİ SAYI SİSTEMİ | Sadece iki rakamla saymak
+ONALTILIK | Rakamlar bitince A'dan F'ye harfler devreye girer
+DERLEYİCİ | Yazılan kodu makinenin diline topluca çevirir
+HATA AYIKLAMA | Yazılımcının böcek avı
+KAYNAK KOD | Programın insanın okuyabildiği tarifi
+AÇIK KAYNAK | Tarifini herkesle paylaşan yazılımlar
+SÜRÜCÜ YAZILIMI | Donanımla işletim sistemi arasındaki tercüman
+GÜNCELLEME | Yamalar bununla gelir
+SANALLAŞTIRMA | Bir bilgisayarın içinde başka bilgisayarlar
+VERİ MERKEZİ | Bulutun yere bastığı bina
+FİBER OPTİK | Veriyi ışıkla taşır
+MODEM | Evdeki hat ile dijital dünya arasındaki çevirmen
+AĞ ANAHTARI | Yerel ağda paketleri doğru kapıya yollayan kutu
+ERGONOMİ | Bileği, sırtı ve gözü düşünen tasarım bilimi
+KESİNTİSİZ GÜÇ KAYNAĞI | Elektrik gidince kaydetmek için zaman kazandırır
+TOPRAKLAMA | Statik elektriği zararsızca uzaklaştırır
+FORMAT | Diski sıfırdan hazırlamak
+BÖLÜMLEME | Tek diski birden çok sürücü gibi göstermek
+DOSYA UZANTISI | Noktadan sonra gelen birkaç harf
+PİL ÖMRÜ | Dizüstünün prizden ne kadar uzak kalabildiği
+OPTİK SÜRÜCÜ | Artık nadir görülen, tepsisi açılan birim
+KABLOSUZ ŞARJ | Kablo yok ama enerji var
+NESNELERİN İNTERNETİ | Buzdolabı bile ağa bağlanırsa
+ARTIRILMIŞ GERÇEKLİK | Kamerada gerçek dünyanın üstüne sanal katman
+SANAL GERÇEKLİK | Gözlüğü takıp başka bir dünyaya girmek
+BLOK ZİNCİR | Kimsenin tek başına değiştiremediği ortak kayıt defteri
+KUANTUM BİLGİSAYAR | Bitleri aynı anda hem sıfır hem bir olabilir
+MAKİNE ÖĞRENMESİ | Örneklerden kendi kurallarını çıkaran yapay zekâ dalı`,
   },
 ];

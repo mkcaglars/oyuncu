@@ -68,6 +68,7 @@ Kurulum ekranındaki **Hazır set** menüsünden tek tıkla seçilir:
 
 - Genel (örnek) — 8 kelime
 - Bilişim ve Donanım — 50 kelime
+- Bilişim ve Donanım (Zor) — 50 kelime, ipuçları daha dolaylı
 
 Yeni set eklemek için `public/kelime-setleri.js` dosyasına aynı biçimde bir blok ekleyin.
 
