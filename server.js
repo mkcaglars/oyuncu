@@ -389,14 +389,18 @@ function json(res, code, obj) {
 }
 
 // ---------------------------------------------------------------- HTTP
+// Saatli Bomba oyunu aynı sunucuda /bomba altında çalışır (bkz. bomba.js)
+const bomba = require('./bomba')({ originOf, localAddresses, port: PORT });
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname;
+  if (bomba.handle(req, res, url)) return;
 
   if (req.method === 'GET' && (p === '/' || p === '/index.html' || p === '/grup')) return serveFile(res, 'grup.html');
   if (req.method === 'GET' && p === '/ekran') return serveFile(res, 'ekran.html');
   if (req.method === 'GET' && p === '/kelime-setleri.js') return serveFile(res, 'kelime-setleri.js');
-  if (req.method === 'GET' && p === '/saglik') return json(res, 200, { ok: true, rooms: rooms.size });
+  if (req.method === 'GET' && p === '/saglik') return json(res, 200, { ok: true, rooms: rooms.size, bombaRooms: bomba.rooms.size });
 
   if (req.method === 'GET' && p === '/events') {
     const room = rooms.get(url.searchParams.get('oda') || '');
@@ -451,6 +455,7 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, '0.0.0.0', () => {
   console.log('\n  KELİME ÇARKI çalışıyor!\n');
   console.log(`  Ana ekran (öğretmen):  http://localhost:${PORT}/ekran`);
+  console.log(`  Saatli Bomba (öğretmen): http://localhost:${PORT}/bomba/ekran`);
   const ips = localAddresses();
   if (ips.length) console.log(`  Grup bilgisayarları:   http://${ips[0]}:${PORT}  (oda kodu ana ekranda yazar)`);
   console.log('\n  Kapatmak için Ctrl+C\n');

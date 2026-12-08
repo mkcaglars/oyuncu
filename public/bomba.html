@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#16121f">
+<title>Saatli Bomba</title>
+<style>
+  :root { --bg: #16121f; --panel: #241d33; --panel2: #31284a; --ink: #fff; --muted: #b8aed1; --fire: #ff7a1a; --red: #ff3b4e; --green: #2fd17a; --gold: #ffcf3d; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; }
+  body { background: var(--bg); color: var(--ink); font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; transition: background .3s; }
+  body.bombali { background: #5a0a16; animation: nabiz 1s infinite; }
+  @keyframes nabiz { 50% { background: #8a0f22; } }
+  button { font: inherit; cursor: pointer; border: 0; border-radius: 14px; color: inherit; }
+  button:disabled { opacity: .45; cursor: default; }
+  .hidden { display: none !important; }
+  main { max-width: 640px; margin: 0 auto; padding: 14px 14px 40px; }
+  .logo { font-size: 28px; font-weight: 900; text-align: center; margin: 10px 0; }
+  .logo span { color: var(--fire); }
+  .muted { color: var(--muted); text-align: center; }
+
+  #kodEkran input { width: 100%; font: 900 52px/1 inherit; font-family: inherit; text-align: center; letter-spacing: 12px; border-radius: 16px; border: 0; padding: 14px; margin: 14px 0; }
+  .btn { width: 100%; background: var(--fire); color: #2a1300; font-weight: 900; font-size: 24px; padding: 16px; box-shadow: 0 5px 0 #a64700; }
+  .hata { color: #ff8a95; text-align: center; font-weight: 700; min-height: 24px; margin-top: 12px; }
+
+  #ara { width: 100%; padding: 12px; border-radius: 12px; border: 0; font-size: 18px; margin-bottom: 12px; }
+  #isimler { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #isimler button { background: var(--panel2); padding: 16px 10px; font-size: 18px; font-weight: 700; }
+  #isimler button:disabled { background: #1d1729; text-decoration: line-through; }
+
+  header { display: flex; align-items: center; justify-content: space-between; background: var(--panel); border-radius: 14px; padding: 10px 14px; }
+  header .ad { font-weight: 900; font-size: 20px; }
+  header .puan { text-align: right; font-weight: 900; font-size: 24px; color: var(--gold); }
+  header .puan small { display: block; font-size: 12px; color: var(--muted); font-weight: 600; }
+
+  .buyuk { text-align: center; margin: 22px 0 10px; }
+  .buyuk .emoji { font-size: 84px; line-height: 1; }
+  .buyuk h1 { margin: 8px 0 4px; font-size: 30px; }
+  .buyuk p { margin: 0; color: var(--muted); font-size: 18px; }
+  .buyuk.kompakt { margin: 12px 0 0; }
+  .buyuk.kompakt .emoji { font-size: 40px; }
+  .buyuk.kompakt h1 { font-size: 22px; margin: 4px 0 0; }
+  .bombaBaslik { text-align: center; font-size: 34px; font-weight: 900; margin: 16px 0 4px; animation: titre .15s infinite; }
+  @keyframes titre { 25% { transform: translateX(-2px) rotate(-1deg); } 75% { transform: translateX(2px) rotate(1deg); } }
+  .soru { background: var(--panel); border-radius: 16px; padding: 16px; font-size: 21px; font-weight: 800; margin: 14px 0 10px; text-align: center; }
+  .etiket { text-align: center; color: var(--muted); font-size: 14px; margin-top: 16px; }
+  .siklar { display: grid; gap: 10px; }
+  .siklar button { background: var(--panel2); padding: 16px 14px; font-size: 19px; font-weight: 700; text-align: left; display: flex; gap: 12px; align-items: center; min-height: 64px; }
+  .siklar button b { color: var(--gold); font-size: 22px; }
+  .kilit { text-align: center; font-size: 20px; font-weight: 800; color: var(--gold); margin: 10px 0; }
+  #hedefler { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  #hedefler button { background: var(--panel2); padding: 16px 8px; font-size: 18px; font-weight: 800; }
+  #hedefler button.rastgele { grid-column: 1 / -1; background: var(--fire); color: #2a1300; }
+  .liste .satir { display: flex; gap: 10px; padding: 8px 10px; border-radius: 10px; font-size: 18px; }
+  .liste .satir:nth-child(odd) { background: rgba(255,255,255,.05); }
+  .liste .satir.ben { background: rgba(255,207,61,.2); }
+  .liste .satir .p { margin-left: auto; font-weight: 900; color: var(--gold); }
+
+  #geri { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 20; }
+  #geri div { font-size: 54px; font-weight: 900; padding: 24px 30px; border-radius: 24px; text-align: center; animation: belir .25s ease-out; max-width: 92vw; }
+  #geri small { display: block; font-size: 20px; font-weight: 700; margin-top: 6px; }
+  @keyframes belir { from { transform: scale(.5); opacity: 0; } }
+  #durdu { position: fixed; inset: 0; background: rgba(10,6,18,.85); display: grid; place-items: center; font-size: 30px; font-weight: 900; z-index: 15; }
+  #baglanti { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); background: var(--red); padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 14px; z-index: 30; white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+  <!-- oda kodu -->
+  <section id="kodEkran" class="hidden">
+    <div class="logo">💣 SAATLİ <span>BOMBA</span></div>
+    <p class="muted">Tahtada yazan oda kodunu gir</p>
+    <input id="kodIn" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234">
+    <button class="btn" id="kodBtn">Gir</button>
+    <div class="hata" id="kodHata"></div>
+  </section>
+
+  <!-- isim seçimi -->
+  <section id="isimEkran" class="hidden">
+    <div class="logo">💣 SAATLİ <span>BOMBA</span></div>
+    <p class="muted" style="font-size:18px">Listeden <b>kendi adına</b> dokun</p>
+    <input id="ara" placeholder="🔍 Adını ara…" autocomplete="off">
+    <div id="isimler"></div>
+    <div class="hata" id="isimHata"></div>
+  </section>
+
+  <!-- oyun -->
+  <section id="oyunEkran" class="hidden">
+    <header><div class="ad" id="benAd"></div><div class="puan" id="benPuan"></div></header>
+    <div id="icerik"></div>
+  </section>
+</main>
+<div id="geri" class="hidden"></div>
+<div id="durdu" class="hidden">⏸ Öğretmen oyunu durdurdu</div>
+<div id="baglanti" class="hidden">Bağlantı koptu, yeniden bağlanılıyor…</div>
+
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const show = (id) => { for (const s of ['kodEkran', 'isimEkran', 'oyunEkran']) $(s).classList.toggle('hidden', s !== id); };
+
+let oda = new URLSearchParams(location.search).get('oda') || '';
+let ben = null, es = null, V = null, off = 0, sig = '', sonFb = 0, sonN = 0, bombaBende = false;
+const now = () => Date.now() + off;
+const kayitAnahtar = () => 'bomba-ben-' + oda;
+
+// ---------------------------------------------------------------- giriş
+$('kodBtn').onclick = () => {
+  const k = $('kodIn').value.trim();
+  if (!/^\d{4}$/.test(k)) { $('kodHata').textContent = '4 haneli kodu yaz'; return; }
+  oda = k; history.replaceState(null, '', '?oda=' + oda); baglan();
+};
+$('kodIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('kodBtn').click(); });
+$('ara').addEventListener('input', () => isimleriCiz());
+
+async function api(name, body = {}) {
+  const r = await fetch('/bomba/api/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...body, oda, sid: ben && ben.sid, key: ben && ben.key }) });
+  const j = await r.json().catch(() => ({}));
+  if (j.lost) { localStorage.removeItem(kayitAnahtar()); ben = null; baglan(); }
+  if (!j.ok) throw new Error(j.error || 'Bağlantı hatası');
+  return j;
+}
+
+function baglan() {
+  if (!oda) { show('kodEkran'); return; }
+  try { ben = JSON.parse(localStorage.getItem(kayitAnahtar()) || 'null'); } catch { ben = null; }
+  if (es) es.close();
+  sig = '';
+  const q = ben ? `&sid=${ben.sid}&key=${encodeURIComponent(ben.key)}` : '';
+  es = new EventSource(`/bomba/events?oda=${encodeURIComponent(oda)}${q}`);
+  es.onopen = () => $('baglanti').classList.add('hidden');
+  es.onerror = () => { if (V) $('baglanti').classList.remove('hidden'); };
+  es.onmessage = (e) => {
+    const d = JSON.parse(e.data);
+    if (d.noRoom) {
+      es.close(); V = null; show('kodEkran');
+      $('kodHata').textContent = 'Bu kodla açık bir oyun yok. Tahtadaki kodu kontrol et.';
+      return;
+    }
+    off = d.now - Date.now();
+    if (!d.me && ben) { localStorage.removeItem(kayitAnahtar()); ben = null; } // isim serbest bırakılmış
+    V = d; ciz();
+  };
+}
+
+function isimleriCiz() {
+  const box = $('isimler'); box.textContent = '';
+  const ara = $('ara').value.trim().toLocaleLowerCase('tr-TR');
+  for (const n of V.names) {
+    if (ara && !n.name.toLocaleLowerCase('tr-TR').includes(ara)) continue;
+    const b = el('button', null, n.name);
+    b.disabled = n.taken;
+    b.onclick = async () => {
+      if (!confirm(`Sen ${n.name} misin?`)) return;
+      try {
+        const r = await api('claim', { id: n.id });
+        ben = { sid: r.id, key: r.key };
+        localStorage.setItem(kayitAnahtar(), JSON.stringify(ben));
+        baglan();
+      } catch (e) { $('isimHata').textContent = e.message; }
+    };
+    box.appendChild(b);
+  }
+}
+
+// ---------------------------------------------------------------- çizim
+function ciz() {
+  $('durdu').classList.toggle('hidden', !V.paused);
+  if (!V.me) {
+    show('isimEkran');
+    if (V.phase === 'setup') { $('isimler').textContent = ''; $('isimHata').textContent = 'Öğretmen sınıf listesini hazırlıyor, biraz bekle…'; return; }
+    $('isimHata').textContent = '';
+    isimleriCiz();
+    return;
+  }
+  show('oyunEkran');
+  $('benAd').textContent = V.me.name;
+  $('benPuan').textContent = '';
+  $('benPuan').append(String(V.me.score), el('small', null, V.me.rank ? `${V.me.rank}. sırada` : ''));
+
+  // bomba geldi mi?
+  if (V.iHold && !bombaBende && navigator.vibrate) navigator.vibrate([250, 100, 250, 100, 400]);
+  bombaBende = V.iHold;
+  document.body.classList.toggle('bombali', V.iHold && V.stage === 'answer');
+
+  // geri bildirim
+  if (V.fb && V.fb.at !== sonFb) {
+    sonFb = V.fb.at;
+    const g = $('geri'); g.textContent = '';
+    const d = el('div', null, V.fb.ok ? `✔ +${V.fb.pts}` : '✖ Yanlış');
+    d.style.background = V.fb.ok ? 'var(--green)' : 'var(--red)';
+    if (!V.fb.ok) d.appendChild(el('small', null, 'Doğru cevap: ' + V.fb.answer));
+    g.appendChild(d); g.classList.remove('hidden');
+    clearTimeout(ciz.t); ciz.t = setTimeout(() => g.classList.add('hidden'), V.fb.ok ? 1100 : 2200);
+  }
+
+  // içerik yalnızca değişince yeniden kurulur (dokunuşlar kaybolmasın)
+  const kilitli = V.lockUntil > now();
+  const s = JSON.stringify([V.phase, V.iHold, V.stage, V.q && V.q.n, V.targets && V.targets.map((t) => t.id), kilitli, V.holder && V.holder.id, V.lastBoom, V.top && V.top.length, V.me.score, V.bonus]);
+  if (s === sig) return;
+  sig = s;
+  const box = $('icerik'); box.textContent = '';
+
+  if (V.phase === 'lobby' || V.phase === 'setup') {
+    box.appendChild(buyuk('✅', 'Hazırsın!', 'Oyunun başlamasını bekle. Bomba her an sana gelebilir…'));
+    return;
+  }
+  if (V.phase === 'boom' && V.lastBoom) {
+    box.appendChild(V.lastBoom.me
+      ? buyuk('💥', 'Bomba SENDE patladı!', `${V.lastBoom.pts} puan. Bir sonraki turda intikam zamanı!`)
+      : buyuk('💥', `Bomba patladı: ${V.lastBoom.name}`, 'Yeni tur birazdan başlıyor…'));
+    return;
+  }
+  if (V.phase === 'over') {
+    box.appendChild(buyuk('🏆', 'Oyun bitti!', `${V.me.of} kişi içinde ${V.me.rank}. oldun · ${V.me.score} puan`));
+    const l = el('div', 'liste');
+    (V.top || []).forEach((r, i) => {
+      const d = el('div', 'satir' + (r.id === V.me.id ? ' ben' : ''));
+      d.append(el('span', null, `${i + 1}. ${r.name}`), el('span', 'p', String(r.score)));
+      l.appendChild(d);
+    });
+    box.appendChild(l);
+    return;
+  }
+  // oyun sürüyor
+  if (V.iHold && V.stage === 'answer') {
+    box.appendChild(el('div', 'bombaBaslik', '💣 BOMBA SENDE!'));
+    box.appendChild(el('div', 'muted', 'Doğru cevapla ve bombayı başkasına at!'));
+    if (V.q) soruCiz(box, V.q, false);
+    return;
+  }
+  if (V.iHold && V.stage === 'pass') {
+    box.appendChild(el('div', 'bombaBaslik', '✔ Doğru! Hemen at!'));
+    const sayac = el('div', 'muted'); sayac.id = 'atSayac'; box.appendChild(sayac);
+    const h = el('div'); h.id = 'hedefler';
+    const r = el('button', 'rastgele', '🎲 Rastgele birine at');
+    r.onclick = () => at('random', h);
+    h.appendChild(r);
+    for (const t of V.targets || []) { const b = el('button', null, t.name); b.onclick = () => at(t.id, h); h.appendChild(b); }
+    box.appendChild(h);
+    return;
+  }
+  // bomba başkasında
+  const bekle = buyuk('😮‍💨', V.holder ? `Bomba şu an: ${V.holder.name}` : 'Bomba yolda…', 'Bir sonraki sen olabilirsin!');
+  if (V.bonus && V.q) bekle.classList.add('kompakt');
+  box.appendChild(bekle);
+  if (V.bonus && V.q) {
+    box.appendChild(el('div', 'etiket', 'BEKLERKEN BONUS SORU (+5)'));
+    if (kilitli) { const k = el('div', 'kilit'); k.id = 'kilitSayac'; box.appendChild(k); }
+    soruCiz(box, V.q, kilitli);
+  }
+}
+
+function buyuk(emoji, baslik, alt) {
+  const d = el('div', 'buyuk');
+  d.append(el('div', 'emoji', emoji), el('h1', null, baslik), el('p', null, alt));
+  return d;
+}
+
+function soruCiz(box, q, kilitli) {
+  box.appendChild(el('div', 'soru', q.text));
+  const s = el('div', 'siklar');
+  q.choices.forEach((c, i) => {
+    const b = el('button'); b.append(el('b', null, 'ABCD'[i]), el('span', null, c));
+    b.disabled = kilitli;
+    b.onclick = () => {
+      s.querySelectorAll('button').forEach((x) => (x.disabled = true));
+      api('answer', { n: q.n, choice: i }).catch(() => s.querySelectorAll('button').forEach((x) => (x.disabled = false)));
+    };
+    s.appendChild(b);
+  });
+  box.appendChild(s);
+}
+
+function at(target, kutu) {
+  kutu.querySelectorAll('button').forEach((x) => (x.disabled = true));
+  if (navigator.vibrate) navigator.vibrate(80);
+  api('pass', { target }).catch((e) => { alert(e.message); kutu.querySelectorAll('button').forEach((x) => (x.disabled = false)); });
+}
+
+// geri sayımlar
+setInterval(() => {
+  if (!V) return;
+  const a = $('atSayac');
+  if (a && V.passEnd) a.textContent = `${Math.max(0, Math.ceil((V.passEnd - now()) / 1000))} sn içinde seçmezsen rastgele atılır`;
+  const k = $('kilitSayac');
+  if (k) {
+    const left = Math.ceil((V.lockUntil - now()) / 1000);
+    if (left > 0) k.textContent = `⏳ Yanlış cevap — ${left} sn bekle`;
+    else { sig = ''; ciz(); }
+  }
+}, 250);
+
+if (oda) baglan(); else show('kodEkran');
+</script>
+</body>
+</html>

@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saatli Bomba — Öğretmen Ekranı</title>
+<style>
+  :root { --bg: #16121f; --panel: #241d33; --panel2: #31284a; --ink: #fff; --muted: #b8aed1; --fire: #ff7a1a; --red: #ff3b4e; --green: #2fd17a; --gold: #ffcf3d; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: radial-gradient(ellipse at 50% 0%, #3a2350, var(--bg) 70%); color: var(--ink); font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; overflow: hidden; }
+  button { font: inherit; cursor: pointer; border: 0; border-radius: 12px; color: inherit; }
+  button:disabled { opacity: .45; cursor: default; }
+  .hidden { display: none !important; }
+  .btn { background: var(--fire); color: #2a1300; font-weight: 800; padding: 12px 22px; font-size: 18px; box-shadow: 0 4px 0 #a64700; }
+  .btn.gri { background: var(--panel2); color: var(--ink); box-shadow: 0 4px 0 #18122a; }
+  .btn.kucuk { padding: 8px 14px; font-size: 15px; }
+  h1, h2 { margin: 0; }
+  .ekran { position: fixed; inset: 0; padding: 22px; overflow: auto; }
+  .logo { font-size: 30px; font-weight: 900; }
+  .logo span { color: var(--fire); }
+
+  /* kurulum */
+  #kurulum .izgara { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 1200px; margin: 18px auto 0; }
+  @media (max-width: 900px) { #kurulum .izgara { grid-template-columns: 1fr; } }
+  .kutu { background: var(--panel); border-radius: 18px; padding: 18px; }
+  .kutu h2 { font-size: 20px; margin-bottom: 8px; }
+  .kutu p { color: var(--muted); margin: 4px 0 10px; font-size: 14px; }
+  textarea { width: 100%; background: #120e1c; color: var(--ink); border: 1px solid #4a3d6b; border-radius: 12px; padding: 10px; font: 16px/1.45 inherit; font-family: inherit; resize: vertical; }
+  #isimler { height: 330px; }
+  #ozel { height: 120px; font-size: 14px; }
+  .kat { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 17px; }
+  .kat input { width: 20px; height: 20px; }
+  .kat small { color: var(--muted); }
+  .ayar { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; gap: 10px; }
+  .ayar select, .ayar input[type=number] { background: #120e1c; color: var(--ink); border: 1px solid #4a3d6b; border-radius: 8px; padding: 6px; font: inherit; }
+  #kurHata { color: var(--red); font-weight: 700; min-height: 24px; text-align: center; margin-top: 10px; }
+
+  /* lobi */
+  #lobi { display: grid; grid-template-columns: minmax(320px, 42%) 1fr; gap: 24px; }
+  .qrKutu { background: var(--panel); border-radius: 22px; padding: 20px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+  .qrKutu .qr { background: #fff; border-radius: 14px; padding: 6px; line-height: 0; }
+  .qrKutu .qr svg { width: min(52vh, 34vw); height: auto; }
+  .adres { font-size: clamp(18px, 2.2vw, 30px); font-weight: 800; color: var(--gold); word-break: break-all; }
+  .kodYazi { font-size: clamp(18px, 2vw, 26px); color: var(--muted); }
+  .kodYazi b { display: block; font-size: clamp(50px, 7vw, 96px); color: #fff; letter-spacing: 10px; line-height: 1.05; }
+  #lobiSag { display: flex; flex-direction: column; min-height: 0; }
+  #lobiSag h1 { font-size: 34px; }
+  #lobiSayi { color: var(--muted); font-size: 20px; margin: 6px 0 14px; }
+  #isimIzgara { flex: 1; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; align-content: start; }
+  .isim { padding: 12px 14px; border-radius: 12px; background: #2a2340; color: #8d82a8; font-size: 19px; font-weight: 700; text-align: left; }
+  .isim.girdi { background: #174d34; color: #fff; box-shadow: inset 0 0 0 2px var(--green); }
+  .isim.kopuk { background: #4d3a17; color: #fff; }
+  #lobiAlt { display: flex; gap: 12px; margin-top: 16px; align-items: center; flex-wrap: wrap; }
+
+  /* oyun */
+  #oyun { display: grid; grid-template-columns: 1fr 340px; grid-template-rows: auto 1fr; gap: 18px; }
+  #ust { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  #ust .bos { flex: 1; }
+  #turYazi { font-size: 22px; font-weight: 800; background: var(--panel); padding: 8px 16px; border-radius: 12px; }
+  .miniGiris { display: flex; align-items: center; gap: 10px; background: var(--panel); padding: 6px 10px; border-radius: 12px; font-size: 14px; color: var(--muted); }
+  .miniGiris .qr { background: #fff; border-radius: 6px; line-height: 0; padding: 2px; }
+  .miniGiris .qr svg { width: 76px; height: 76px; }
+  .miniGiris b { color: #fff; font-size: 26px; letter-spacing: 4px; display: block; }
+  #sahne { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 0; }
+  #bomba { width: min(24vh, 260px); height: auto; overflow: visible; }
+  #bomba.titre { animation: titre .12s infinite; }
+  @keyframes titre { 0% { transform: translate(0,0) rotate(0); } 25% { transform: translate(2px,-1px) rotate(1deg); } 50% { transform: translate(-1px,2px) rotate(-1deg); } 75% { transform: translate(-2px,-1px) rotate(1deg); } }
+  #kivilcim { animation: kivil .15s infinite alternate; transform-box: fill-box; transform-origin: center; }
+  @keyframes kivil { from { transform: scale(.8); opacity: .8; } to { transform: scale(1.25); opacity: 1; } }
+  #kimde { font-size: clamp(20px, 3.2vh, 36px); color: var(--muted); margin-top: 4px; }
+  #kimde b { display: block; color: #fff; font-size: clamp(44px, min(7vw, 10vh), 110px); line-height: 1.05; text-shadow: 0 0 30px rgba(255,122,26,.6); }
+  #kimden { color: var(--muted); font-size: 18px; min-height: 24px; }
+  #durum { font-size: clamp(20px, 3.4vh, 30px); font-weight: 800; margin-top: 6px; min-height: 30px; }
+  #soruKart { margin-top: 8px; background: var(--panel); border-radius: 18px; padding: 16px 20px; width: min(900px, 100%); }
+  #soruKart .soru { font-size: clamp(20px, min(2.4vw, 3.6vh), 32px); font-weight: 800; }
+  #soruKart .siklar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  #soruKart .sik { background: var(--panel2); border-radius: 12px; padding: 8px 14px; font-size: clamp(16px, min(1.8vw, 3vh), 24px); text-align: left; }
+  #soruKart .sik b { color: var(--gold); margin-right: 8px; }
+  #sonCevap { position: fixed; top: 40%; left: 40%; transform: translate(-50%, -50%); font-size: 120px; font-weight: 900; pointer-events: none; animation: patla .9s ease-out forwards; }
+  @keyframes patla { from { transform: translate(-50%,-50%) scale(.4); opacity: 1; } to { transform: translate(-50%,-50%) scale(1.4); opacity: 0; } }
+  #tablo { background: var(--panel); border-radius: 18px; padding: 14px; overflow: auto; min-height: 0; }
+  #tablo h2 { font-size: 20px; margin-bottom: 8px; }
+  .satir { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 10px; font-size: 19px; }
+  .satir:nth-child(odd) { background: rgba(255,255,255,.04); }
+  .satir .sira { width: 30px; color: var(--muted); font-weight: 800; }
+  .satir .ad { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .satir .p { font-weight: 900; color: var(--gold); }
+  .satir.bombali { background: rgba(255,59,78,.25) !important; }
+
+  #patlama { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; text-align: center;
+    background: radial-gradient(circle, #ffd23d 0%, #ff6a00 30%, #b3001b 65%, #2a0008 100%); animation: flas .5s ease-out; }
+  @keyframes flas { from { filter: brightness(3); transform: scale(1.1); } to { filter: none; transform: none; } }
+  #patlama h1 { font-size: clamp(90px, 16vw, 220px); line-height: 1; text-shadow: 0 6px 0 rgba(0,0,0,.35); }
+  #patlama p { font-size: clamp(28px, 4vw, 54px); font-weight: 800; margin: 10px 0; }
+  #patlama small { font-size: 22px; opacity: .85; }
+  #duraklat { position: fixed; inset: 0; z-index: 25; display: grid; place-items: center; background: rgba(10,6,18,.8); font-size: 64px; font-weight: 900; }
+
+  #bitis { text-align: center; }
+  #bitis h1 { font-size: 52px; margin: 10px 0 20px; }
+  #kursu { display: flex; justify-content: center; align-items: flex-end; gap: 14px; margin-bottom: 24px; }
+  .basamak { width: 200px; border-radius: 16px 16px 0 0; padding: 14px 10px; font-weight: 800; }
+  .basamak .ad { font-size: 26px; }
+  .basamak .p { font-size: 22px; color: #2a1300; }
+  #tumListe { max-width: 760px; margin: 0 auto; columns: 2; column-gap: 20px; text-align: left; }
+  #tumListe .satir { break-inside: avoid; }
+  #bitisAlt { margin-top: 22px; display: flex; justify-content: center; gap: 12px; }
+
+  #baglanti { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); background: var(--red); padding: 8px 16px; border-radius: 10px; font-weight: 700; z-index: 40; }
+</style>
+</head>
+<body>
+
+<!-- ================= KURULUM ================= -->
+<div id="kurulum" class="ekran hidden">
+  <div style="display:flex;align-items:center;gap:14px;max-width:1200px;margin:0 auto">
+    <div class="logo">💣 SAATLİ <span>BOMBA</span></div>
+    <div style="flex:1"></div>
+    <button class="btn gri kucuk hidden" id="kurIptal">← Geri dön</button>
+  </div>
+  <div class="izgara">
+    <div class="kutu">
+      <h2>1. Sınıf listesi</h2>
+      <p>Her satıra bir öğrenci yazın (Excel'den ya da e-Okul'dan kopyalayıp yapıştırabilirsiniz). Liste bu bilgisayarda hatırlanır.</p>
+      <textarea id="isimler" placeholder="Ayşe Yılmaz&#10;Mehmet Demir&#10;..."></textarea>
+      <p id="isimSayi"></p>
+    </div>
+    <div>
+      <div class="kutu">
+        <h2>2. Sorular</h2>
+        <p>Hazır sorular 15 yaş seviyesindedir. İstediğiniz kategorileri seçin.</p>
+        <div id="kategoriler"></div>
+        <p style="margin-top:12px">Kendi sorularınız (isteğe bağlı) — her satıra:<br><code>Soru | Doğru cevap | Yanlış | Yanlış | Yanlış</code></p>
+        <textarea id="ozel" placeholder="Hangisi bir programlama dilidir? | Python | Excel | Windows | Chrome"></textarea>
+      </div>
+      <div class="kutu" style="margin-top:20px">
+        <h2>3. Ayarlar</h2>
+        <div class="ayar"><span>Fitil süresi (rastgele, saniye)</span>
+          <span><input type="number" id="fMin" min="10" max="180" value="30" style="width:70px"> – <input type="number" id="fMax" min="10" max="240" value="60" style="width:70px"></span></div>
+        <div class="ayar"><span>Tur sayısı (kaç bomba patlayacak)</span><input type="number" id="turlar" min="1" max="100" value="10" style="width:80px"></div>
+        <div class="ayar"><label for="bonus">Bekleyenler bonus soru çözsün (+5)</label><input type="checkbox" id="bonus" checked style="width:22px;height:22px"></div>
+        <div class="ayar"><label for="soruGoster">Bombalı sorusu projeksiyonda görünsün</label><input type="checkbox" id="soruGoster" checked style="width:22px;height:22px"></div>
+        <p>Puanlar: bomba sendeyken doğru cevap <b>+10</b>, bonus doğru <b>+5</b>, bomba elinde patlarsa <b>−30</b>.</p>
+      </div>
+      <div style="text-align:center;margin-top:16px"><button class="btn" id="kaydetBtn" style="font-size:22px;padding:16px 40px">Kaydet ve öğrencileri al →</button></div>
+      <div id="kurHata"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= LOBİ ================= -->
+<div id="lobi" class="ekran hidden">
+  <div class="qrKutu">
+    <div style="font-size:22px;font-weight:800">📱 Telefonla QR kodu okut</div>
+    <div class="qr" id="qrBuyuk"></div>
+    <div style="color:var(--muted)">ya da tarayıcıya yaz:</div>
+    <div class="adres" id="adresYazi"></div>
+    <div class="kodYazi">Oda kodu<b id="kodBuyuk"></b></div>
+  </div>
+  <div id="lobiSag">
+    <div class="logo">💣 SAATLİ <span>BOMBA</span></div>
+    <div id="lobiSayi"></div>
+    <div id="isimIzgara"></div>
+    <div id="lobiAlt">
+      <button class="btn" id="baslaBtn" style="font-size:24px;padding:16px 40px">Oyunu başlat 💣</button>
+      <button class="btn gri" id="ayarBtn">⚙ Ayarlar / liste</button>
+      <span style="color:var(--muted);font-size:14px">Yanlış isme dokunan öğrencinin adına tıklayarak ismi serbest bırakabilirsiniz.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ================= OYUN ================= -->
+<div id="oyun" class="ekran hidden">
+  <div id="ust">
+    <div class="logo" style="font-size:24px">💣 SAATLİ <span>BOMBA</span></div>
+    <div id="turYazi"></div>
+    <div class="bos"></div>
+    <button class="btn gri kucuk" id="sesBtn">🔊 Ses</button>
+    <button class="btn gri kucuk" id="gosterBtn"></button>
+    <button class="btn gri kucuk" id="durBtn">⏸ Duraklat</button>
+    <button class="btn gri kucuk" id="bitirBtn">⏹ Oyunu bitir</button>
+    <div class="miniGiris"><div class="qr" id="qrKucuk"></div><div>Geç kalan?<b id="kodKucuk"></b></div></div>
+  </div>
+  <div id="sahne">
+    <svg id="bomba" viewBox="0 0 220 230" aria-hidden="true">
+      <defs>
+        <radialGradient id="gb" cx="38%" cy="35%" r="70%"><stop offset="0" stop-color="#5b5470"/><stop offset=".55" stop-color="#1d1828"/><stop offset="1" stop-color="#07050c"/></radialGradient>
+      </defs>
+      <path id="fitil" d="M140 70 C 160 40, 175 40, 185 25 S 200 5, 210 8" fill="none" stroke="#c9a06a" stroke-width="6" stroke-linecap="round"/>
+      <rect x="118" y="58" width="36" height="26" rx="6" transform="rotate(35 136 71)" fill="#3b3550"/>
+      <circle cx="100" cy="135" r="85" fill="url(#gb)"/>
+      <ellipse cx="72" cy="100" rx="22" ry="14" fill="rgba(255,255,255,.18)" transform="rotate(-30 72 100)"/>
+      <g id="kivilcim"><circle id="kiv" cx="210" cy="8" r="11" fill="#ffd23d"/><circle id="kiv2" cx="210" cy="8" r="6" fill="#fff"/></g>
+    </svg>
+    <div id="kimde"></div>
+    <div id="kimden"></div>
+    <div id="durum"></div>
+    <div id="soruKart" class="hidden"><div class="soru"></div><div class="siklar"></div></div>
+  </div>
+  <div id="tablo"><h2>🏆 Puan tablosu</h2><div id="tabloListe"></div></div>
+</div>
+
+<!-- ================= BİTİŞ ================= -->
+<div id="bitis" class="ekran hidden">
+  <div class="logo">💣 SAATLİ <span>BOMBA</span></div>
+  <h1>🏆 Oyun bitti!</h1>
+  <div id="kursu"></div>
+  <div id="tumListe"></div>
+  <div id="bitisAlt">
+    <button class="btn" id="yeniBtn">↻ Aynı listeyle yeni oyun</button>
+    <button class="btn gri" id="bitisAyarBtn">⚙ Ayarlara dön</button>
+  </div>
+</div>
+
+<div id="patlama" class="hidden"><div><h1>💥 BOOM!</h1><p id="patlamaAd"></p><small id="patlamaAlt"></small></div></div>
+<div id="duraklat" class="hidden">⏸ Oyun duraklatıldı <button class="btn" id="devamBtn" style="font-size:26px;margin-left:20px">▶ Devam</button></div>
+<div id="baglanti" class="hidden">Sunucu bağlantısı koptu, yeniden bağlanılıyor…</div>
+
+<script src="/bomba/qr.js"></script>
+<script src="/bomba/sorular.js"></script>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+let S = null, prev = null, room = null, es = null, off = 0, setupOpen = false, sesAcik = true;
+
+// ---------------------------------------------------------------- sunucu
+async function api(name, body = {}) {
+  const r = await fetch('/bomba/api/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...body, oda: room && room.code, token: room && room.token }) });
+  const j = await r.json().catch(() => ({}));
+  if (j.noRoom && name !== 'check') { openRoom(); throw new Error('Oda kapanmış (sunucu yeniden başlamış olabilir). Yeni oda açıldı; öğrenciler yeni kodla girmeli.'); }
+  if (!j.ok) throw new Error(j.error || 'Bağlantı hatası');
+  return j;
+}
+const act = (name, body) => api(name, body).catch((e) => alert(e.message));
+
+async function openRoom() {
+  try { room = JSON.parse(localStorage.getItem('bomba-oda') || 'null'); } catch { room = null; }
+  if (room) {
+    const r = await fetch('/bomba/api/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ oda: room.code, token: room.token }) })
+      .then((r) => r.json()).catch(() => ({}));
+    if (!r.ok || !r.isHost) room = null;
+  }
+  if (!room) {
+    const r = await fetch('/bomba/api/create', { method: 'POST' }).then((r) => r.json());
+    room = { code: r.code, token: r.token };
+    try { localStorage.setItem('bomba-oda', JSON.stringify(room)); } catch {}
+  }
+  S = prev = null;
+  if (es) es.close();
+  es = new EventSource(`/bomba/events?oda=${room.code}&token=${encodeURIComponent(room.token)}`);
+  es.onopen = () => $('baglanti').classList.add('hidden');
+  es.onerror = () => $('baglanti').classList.remove('hidden');
+  es.onmessage = (e) => {
+    const d = JSON.parse(e.data);
+    if (d.noRoom) { es.close(); try { localStorage.removeItem('bomba-oda'); } catch {} openRoom(); return; }
+    off = d.now - Date.now();
+    prev = S; S = d; render();
+  };
+}
+openRoom().catch(() => setTimeout(() => location.reload(), 3000));
+const now = () => Date.now() + off;
+
+// ---------------------------------------------------------------- kurulum
+const LS = { isim: 'bomba-isimler', ozel: 'bomba-ozel', kat: 'bomba-kat', ayar: 'bomba-ayar' };
+(function initSetup() {
+  $('isimler').value = localStorage.getItem(LS.isim) || '';
+  $('ozel').value = localStorage.getItem(LS.ozel) || '';
+  let secili; try { secili = JSON.parse(localStorage.getItem(LS.kat)); } catch {}
+  const box = $('kategoriler');
+  for (const k of BOMBA_SORULAR.KATEGORILER) {
+    const lab = el('label', 'kat');
+    const cb = el('input'); cb.type = 'checkbox'; cb.value = k.id; cb.checked = !secili || secili.includes(k.id);
+    lab.append(cb, el('span', null, k.ad), el('small', null, `(${k.sorular.length} soru)`));
+    box.appendChild(lab);
+  }
+  let a; try { a = JSON.parse(localStorage.getItem(LS.ayar)); } catch {}
+  if (a) { $('fMin').value = a.fuseMin; $('fMax').value = a.fuseMax; $('turlar').value = a.rounds; $('bonus').checked = a.bonus; $('soruGoster').checked = a.showQ; }
+  const say = () => { const n = $('isimler').value.split('\n').filter((x) => x.trim()).length; $('isimSayi').textContent = n + ' öğrenci'; };
+  $('isimler').addEventListener('input', say); say();
+})();
+
+$('kaydetBtn').onclick = async () => {
+  $('kurHata').textContent = '';
+  const cats = [...document.querySelectorAll('#kategoriler input:checked')].map((x) => x.value);
+  const settings = { fuseMin: +$('fMin').value, fuseMax: +$('fMax').value, rounds: +$('turlar').value, bonus: $('bonus').checked, showQ: $('soruGoster').checked };
+  try {
+    localStorage.setItem(LS.isim, $('isimler').value); localStorage.setItem(LS.ozel, $('ozel').value);
+    localStorage.setItem(LS.kat, JSON.stringify(cats)); localStorage.setItem(LS.ayar, JSON.stringify(settings));
+  } catch {}
+  try {
+    await api('setup', { names: $('isimler').value, custom: $('ozel').value, cats, settings });
+    setupOpen = false; render();
+  } catch (e) { $('kurHata').textContent = e.message; }
+};
+$('kurIptal').onclick = () => { setupOpen = false; render(); };
+const ayaraDon = () => { if (S.phase !== 'setup' && S.phase !== 'lobby') act('reset'); setupOpen = true; render(); };
+$('ayarBtn').onclick = ayaraDon;
+$('bitisAyarBtn').onclick = ayaraDon;
+
+// ---------------------------------------------------------------- düğmeler
+$('baslaBtn').onclick = () => { sesHazirla(); act('start'); };
+$('durBtn').onclick = () => act(S.paused ? 'resume' : 'pause');
+$('devamBtn').onclick = () => act('resume');
+$('bitirBtn').onclick = () => { if (confirm('Oyun bitirilip sıralama gösterilsin mi?')) act('end'); };
+$('gosterBtn').onclick = () => act('toggleShow');
+$('yeniBtn').onclick = () => act('restart');
+$('sesBtn').onclick = () => { sesAcik = !sesAcik; $('sesBtn').textContent = sesAcik ? '🔊 Ses' : '🔇 Ses'; sesHazirla(); };
+
+// ---------------------------------------------------------------- çizim
+let qrFor = '';
+function render() {
+  if (!S) return;
+  const ph = S.phase;
+  const showSetup = ph === 'setup' || setupOpen;
+  $('kurulum').classList.toggle('hidden', !showSetup);
+  $('kurIptal').classList.toggle('hidden', ph === 'setup');
+  $('lobi').classList.toggle('hidden', showSetup || ph !== 'lobby');
+  $('oyun').classList.toggle('hidden', showSetup || !(ph === 'playing' || ph === 'boom'));
+  $('bitis').classList.toggle('hidden', showSetup || ph !== 'over');
+  $('patlama').classList.toggle('hidden', ph !== 'boom' || showSetup);
+  $('duraklat').classList.toggle('hidden', !S.paused || showSetup);
+
+  // giriş bilgisi
+  const base = S.bases[0] || location.origin;
+  const url = `${base}/bomba?oda=${S.code}`;
+  if (qrFor !== url) {
+    qrFor = url;
+    $('qrBuyuk').innerHTML = QR.svg(url, { size: 400 });
+    $('qrKucuk').innerHTML = QR.svg(url, { size: 76 });
+  }
+  $('adresYazi').textContent = base.replace(/^https?:\/\//, '') + '/bomba';
+  $('kodBuyuk').textContent = S.code; $('kodKucuk').textContent = S.code;
+
+  if (ph === 'lobby') renderLobby();
+  if (ph === 'playing' || ph === 'boom') renderGame();
+  if (ph === 'over') renderEnd();
+  sesler();
+}
+
+function renderLobby() {
+  const g = $('isimIzgara'); g.textContent = '';
+  let n = 0;
+  for (const s of S.students) {
+    if (s.joined && s.online) n++;
+    const b = el('button', 'isim' + (s.joined ? (s.online ? ' girdi' : ' kopuk') : ''), (s.joined ? '✔ ' : '') + s.name);
+    if (s.joined) {
+      b.title = 'İsmi serbest bırak';
+      b.onclick = () => { if (confirm(`"${s.name}" ismi serbest bırakılsın mı? (Yanlış kişi seçtiyse)`)) act('release', { id: s.id }); };
+    }
+    g.appendChild(b);
+  }
+  $('lobiSayi').textContent = `${n} / ${S.students.length} öğrenci bağlandı · ${S.poolSize} soru hazır`;
+  $('baslaBtn').disabled = n < 2;
+}
+
+function renderBoard(box, list, limit) {
+  box.textContent = '';
+  list.slice(0, limit).forEach((r, i) => {
+    const d = el('div', 'satir' + (S.holder && S.holder.id === r.id && S.phase === 'playing' ? ' bombali' : ''));
+    d.append(el('span', 'sira', i + 1 + '.'), el('span', 'ad', (S.holder && S.holder.id === r.id && S.phase === 'playing' ? '💣 ' : '') + r.name), el('span', 'p', r.score));
+    box.appendChild(d);
+  });
+}
+
+function renderGame() {
+  $('turYazi').textContent = `Tur ${S.round} / ${S.settings.rounds}`;
+  $('durBtn').textContent = S.paused ? '▶ Devam' : '⏸ Duraklat';
+  $('gosterBtn').textContent = S.settings.showQ ? '🙈 Soruyu gizle' : '👁 Soruyu göster';
+  renderBoard($('tabloListe'), S.board, 14);
+
+  const kimde = $('kimde'); kimde.textContent = '';
+  if (S.holder) { kimde.append('Bomba şu an'); kimde.appendChild(el('b', null, S.holder.name)); }
+  $('kimden').textContent = S.from ? `${S.from} attı` : S.holder ? 'Bomba ilk ona düştü!' : '';
+  const kart = $('soruKart');
+  if (S.stage === 'pass') {
+    $('durum').textContent = `✔ Doğru! ${S.holder ? S.holder.name : ''} bombayı kime atacak?`;
+    $('durum').style.color = 'var(--green)';
+  } else { $('durum').textContent = S.settings.showQ ? '' : '🤫 Soru gizli — sadece onun ekranında'; $('durum').style.color = ''; }
+  if (S.holderQ) {
+    kart.classList.remove('hidden');
+    kart.querySelector('.soru').textContent = S.holderQ.text;
+    const sk = kart.querySelector('.siklar'); sk.textContent = '';
+    S.holderQ.choices.forEach((c, i) => { const d = el('div', 'sik'); d.append(el('b', null, 'ABCD'[i]), c); sk.appendChild(d); });
+  } else kart.classList.add('hidden');
+
+  if (S.holderLast && (!prev || !prev.holderLast || prev.holderLast.at !== S.holderLast.at)) {
+    const f = el('div', null, S.holderLast.ok ? '✔' : '✖');
+    f.id = 'sonCevap'; f.style.color = S.holderLast.ok ? 'var(--green)' : 'var(--red)';
+    document.body.appendChild(f); setTimeout(() => f.remove(), 950);
+  }
+  if (S.phase === 'boom' && S.lastBoom) {
+    $('patlamaAd').textContent = `Bomba patladı: ${S.lastBoom.name} −30`;
+  }
+}
+
+function renderEnd() {
+  const b = S.board;
+  const k = $('kursu'); k.textContent = '';
+  const renk = ['#ffcf3d', '#d8dde6', '#e09a5a'], yuk = [220, 170, 130];
+  for (const i of [1, 0, 2]) {
+    if (!b[i]) continue;
+    const d = el('div', 'basamak'); d.style.background = renk[i]; d.style.height = yuk[i] + 'px'; d.style.color = '#2a1300';
+    d.append(el('div', null, ['🥇', '🥈', '🥉'][i]), el('div', 'ad', b[i].name), el('div', 'p', b[i].score + ' puan'));
+    k.appendChild(d);
+  }
+  renderBoard($('tumListe'), b, 100);
+}
+
+// geri sayımlar ve fitil
+function anim() {
+  requestAnimationFrame(anim);
+  if (!S) return;
+  if (S.phase === 'boom') {
+    const t = Math.max(0, Math.ceil((S.nextAt - (S.paused ? S.pausedAt : now())) / 1000));
+    $('patlamaAlt').textContent = S.round >= S.settings.rounds ? `Son tur bitti — sıralama ${t} sn sonra` : `Sonraki tur ${t} sn sonra`;
+  }
+  if (S.phase !== 'playing') return;
+  const t = S.paused ? S.pausedAt : now();
+  // fitil gerçek bitişi göstermez: en uzun süreye göre kısalır (sürpriz bozulmasın)
+  const frac = Math.min(1, (t - S.fuseStart) / (S.settings.fuseMax * 1000));
+  const path = $('fitil'), L = path.getTotalLength();
+  path.style.strokeDasharray = L; path.style.strokeDashoffset = -L * frac * 0.85;
+  const tip = path.getPointAtLength(L - L * frac * 0.85); // kıvılcım fitilin ucunda
+  for (const id of ['kiv', 'kiv2']) { $(id).setAttribute('cx', tip.x); $(id).setAttribute('cy', tip.y); }
+  $('bomba').classList.toggle('titre', frac > 0.6 && !S.paused);
+  if (S.stage === 'pass') {
+    const left = Math.max(0, Math.ceil((S.passEnd - t) / 1000));
+    $('durum').textContent = `✔ Doğru! ${S.holder ? S.holder.name : ''} bombayı kime atacak? (${left})`;
+  }
+}
+requestAnimationFrame(anim);
+
+// ---------------------------------------------------------------- ses
+let actx = null, tikZaman = 0;
+function sesHazirla() {
+  if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch {} }
+  if (actx && actx.state === 'suspended') actx.resume();
+}
+document.addEventListener('click', sesHazirla);
+function ton(freq, dur = 0.08, type = 'square', vol = 0.08, when = 0) {
+  if (!actx || !sesAcik) return;
+  const t = actx.currentTime + when, o = actx.createOscillator(), g = actx.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+function patlamaSesi() {
+  if (!actx || !sesAcik) return;
+  const len = actx.sampleRate * 1.6, buf = actx.createBuffer(1, len, actx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+  const src = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+  src.buffer = buf; f.type = 'lowpass'; f.frequency.value = 900; g.gain.value = 0.9;
+  src.connect(f).connect(g).connect(actx.destination); src.start();
+  ton(60, 1.0, 'sine', 0.6);
+}
+function sesler() {
+  if (!prev) return;
+  if (S.phase === 'boom' && prev.phase !== 'boom') patlamaSesi();
+  if (S.phase === 'playing' && S.holder && prev.holder && S.holder.id !== prev.holder.id) { ton(500, 0.1, 'sawtooth', 0.06); ton(900, 0.12, 'sawtooth', 0.06, 0.08); }
+  if (S.holderLast && (!prev.holderLast || prev.holderLast.at !== S.holderLast.at)) {
+    if (S.holderLast.ok) { ton(660, 0.1, 'triangle', 0.12); ton(990, 0.16, 'triangle', 0.12, 0.1); }
+    else ton(140, 0.35, 'square', 0.08);
+  }
+}
+// tik-tak: zaman geçtikçe hızlanır
+let tikTak = false;
+setInterval(() => {
+  if (!S || S.phase !== 'playing' || S.paused) return;
+  const frac = Math.min(1, (now() - S.fuseStart) / (S.settings.fuseMax * 1000));
+  const aralik = 900 - 700 * frac;
+  if (performance.now() - tikZaman >= aralik) { tikZaman = performance.now(); tikTak = !tikTak; ton(tikTak ? 1200 : 900, 0.03, 'square', 0.05); }
+}, 40);
+</script>
+</body>
+</html>

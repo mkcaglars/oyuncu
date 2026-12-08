@@ -1,3 +1,44 @@
+# Sınıf Oyunları
+
+Bu depoda aynı sunucuda çalışan iki oyun var:
+
+- **💣 Saatli Bomba** — öğrenciler kendi telefonundan QR okutarak girer (aşağıda).
+- **🎡 Kelime Çarkı** — grup bilgisayarlarıyla oynanan kelime bulma oyunu.
+
+Kurulum ikisi için de aynıdır (Render ya da `node server.js`, aşağıya bakın).
+
+---
+
+# Saatli Bomba 💣
+
+Bomba rastgele bir öğrencinin telefonuna düşer. Doğru cevaplayan bombayı istediği arkadaşına atar,
+yanlış cevaplayana yeni soru gelir. Fitilin ne zaman biteceği gizlidir — bomba kimin elinde patlarsa **−30 puan**!
+
+1. Öğretmen projeksiyondaki bilgisayarda **`https://...onrender.com/bomba/ekran`** adresini açar.
+2. Sınıf listesini yapıştırır (her satıra bir isim — liste bilgisayarda hatırlanır), soru kategorilerini seçer,
+   **Kaydet ve öğrencileri al**'a basar.
+3. Ekranda büyük bir **QR kod**, kısa adres ve 4 haneli **oda kodu** çıkar.
+   - Telefonlar QR kodu okutur.
+   - Bilgisayarlar ekrandaki adresi (`...onrender.com/bomba`) yazıp oda kodunu girer.
+4. Öğrenci listeden **kendi adına** dokunur (bir isim iki kez seçilemez; yanlış seçilirse öğretmen
+   ekrandaki isme tıklayıp serbest bırakır). Sayfa yenilense de öğrenci aynı isimle devam eder.
+5. Öğretmen **Oyunu başlat**'a basar.
+
+**Puanlar:** bomba sendeyken doğru cevap **+10** · bekleyenlerin bonus sorusu **+5** (yanlışta 5 sn bekleme) ·
+bomba elinde patlarsa **−30**. Bombayı son atana geri atamazsın; 10 sn içinde seçmezsen rastgele birine gider.
+
+**Öğretmen düğmeleri:** Duraklat / Devam · Soruyu gizle/göster (projeksiyonda) · Oyunu bitir · Ses.
+Oyun sonunda kürsü ve tam sıralama gösterilir; **Aynı listeyle yeni oyun** ile tekrar oynanır.
+
+**Sorular:** `public/bomba-sorular.js` içinde 15 yaş seviyesinde 113 hazır soru vardır
+(Donanım, Yazılım, İnternet, Siber Güvenlik, Kodlama, Yapay Zekâ). Öğretmen ayar ekranında kendi sorularını da
+`Soru | Doğru cevap | Yanlış | Yanlış | Yanlış` biçiminde ekleyebilir.
+
+Okul ağında (`node server.js`) çalışırken `http://localhost:3000/bomba/ekran` açılır; QR kod otomatik olarak
+bilgisayarın ağ adresini gösterir.
+
+---
+
 # Kelime Çarkı 🎡
 
 Sınıfta gruplar halinde oynanan kelime bulma oyunu.
